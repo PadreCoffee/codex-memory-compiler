@@ -1,0 +1,41 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/env python3 \"$(git rev-parse --show-toplevel)/.codex-memory/hooks/session_start.py\"",
+            "timeout": 15,
+            "statusMessage": "Loading project memory"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/env python3 \"$(git rev-parse --show-toplevel)/.codex-memory/hooks/user_prompt_submit.py\"",
+            "timeout": 5,
+            "statusMessage": "Capturing prompt context"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/env python3 \"$(git rev-parse --show-toplevel)/.codex-memory/hooks/stop.py\"",
+            "timeout": 10,
+            "statusMessage": "Saving project memory"
+          }
+        ]
+      }
+    ]
+  }
+}

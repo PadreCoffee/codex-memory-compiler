@@ -24,6 +24,10 @@ scripts/uv.lock
 # Claude Code local settings
 .claude/settings.local.json
 
+# Codex memory runtime state
+.codex-memory/debug.log
+.codex-memory/state/
+
 # OS files
 .DS_Store
 Thumbs.db
