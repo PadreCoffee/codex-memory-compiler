@@ -56,7 +56,12 @@ def find_repo_root(start: str | Path | None = None) -> Path:
 
 
 def get_project_paths(start: str | Path | None = None) -> ProjectPaths:
-    root = find_repo_root(start)
+    root_override = os.environ.get("CODEX_MEMORY_ROOT")
+    root = (
+        Path(root_override).expanduser().resolve()
+        if root_override
+        else find_repo_root(start)
+    )
     codex_memory_dir = root / ".codex-memory"
     return ProjectPaths(
         root=root,
