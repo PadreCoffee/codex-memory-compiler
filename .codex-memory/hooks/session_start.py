@@ -10,11 +10,21 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR.parent / "scripts"))
 
-from common import build_session_context, get_logger, get_project_paths, parse_hook_input
+from common import (
+    build_session_context,
+    get_logger,
+    get_project_paths,
+    hook_noop_payload,
+    hooks_disabled,
+    parse_hook_input,
+)
 
 
 def main() -> int:
     hook_input = parse_hook_input(sys.stdin.read())
+    if hooks_disabled():
+        print(json.dumps(hook_noop_payload("SessionStart"), ensure_ascii=False))
+        return 0
     paths = get_project_paths(hook_input.get("cwd"))
     logger = get_logger(paths, "session_start")
 

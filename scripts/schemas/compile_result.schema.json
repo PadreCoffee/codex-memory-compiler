@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Codex Memory Compile Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary",
+    "articles_created",
+    "articles_updated",
+    "connections_created",
+    "warnings",
+    "operations"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "articles_created": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "articles_updated": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "connections_created": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "path",
+          "content",
+          "reason"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "write_file",
+              "append_file"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

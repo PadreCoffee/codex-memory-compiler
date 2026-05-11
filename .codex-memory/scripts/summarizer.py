@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from transcript import Message
+from transcript import Message, strip_generated_memory_blocks
 
 MAX_ITEM_LEN = 240
 
@@ -28,7 +28,7 @@ COMMAND_RE = re.compile(r"`([^`\n]{3,160})`")
 
 
 def sanitize_text(text: str) -> str:
-    value = text.strip()
+    value = strip_generated_memory_blocks(text).strip()
     for pattern, replacement in SECRET_PATTERNS:
         value = pattern.sub(replacement, value)
     value = value.replace("\r\n", "\n").replace("\r", "\n")

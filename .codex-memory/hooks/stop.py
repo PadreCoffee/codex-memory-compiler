@@ -15,6 +15,8 @@ from common import (
     append_daily_entry,
     get_logger,
     get_project_paths,
+    hook_noop_payload,
+    hooks_disabled,
     load_prompt_snapshot,
     parse_hook_input,
     remove_prompt_snapshot,
@@ -26,6 +28,9 @@ from transcript import load_messages
 
 def main() -> int:
     hook_input = parse_hook_input(sys.stdin.read())
+    if hooks_disabled():
+        print(json.dumps(hook_noop_payload("Stop"), ensure_ascii=False))
+        return 0
     paths = get_project_paths(hook_input.get("cwd"))
     logger = get_logger(paths, "stop")
 

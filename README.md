@@ -99,7 +99,19 @@ This repository now also includes a Codex-compatible capture/injection layer:
 
 ### Important Limitation
 
-The Codex hook layer is fully local and Python-stdlib based, but knowledge compilation itself still uses the existing Claude implementation in `scripts/compile.py`. That was intentional to preserve the current compiler behavior and article format instead of introducing a second LLM compiler with different output semantics.
+The Codex hook layer is fully local and Python-stdlib based. This slice adds a Codex-native compiler skeleton, but the legacy Claude compiler in `scripts/compile.py` still remains the established path for existing behavior. The new Codex path is intentionally conservative: it focuses on safe orchestration, validation, and observability first, rather than claiming a fully proven end-to-end replacement yet.
+
+### Codex-Native Compiler Slice
+
+This repository now also includes a conservative Codex-native compiler skeleton in `scripts/compile_codex.py`.
+
+- The child `codex exec` process is intended to run read-only and return structured JSON only.
+- The Python wrapper validates that JSON, rejects unsafe paths, and applies only whitelisted `knowledge/` writes atomically.
+- Compile observability now lives in `.codex-memory/state/compile_status.json` with per-run stdout/stderr logs under `.codex-memory/state/compile-runs/`.
+- Codex hooks prefer the Codex-native compiler path by default via `CODEX_MEMORY_COMPILER=codex`.
+- The legacy Claude compiler remains available via `CODEX_MEMORY_COMPILER=claude` and `scripts/compile.py`.
+
+This is still a skeleton path, not a claim of production readiness. The safe wrapper, status tracking, hook guards, and dry-run flow are implemented and tested, but a real end-to-end `codex exec` compile smoke run still requires explicit approval.
 
 ## Codex Setup
 
@@ -121,6 +133,8 @@ You can also copy the example config from [.codex/config.toml.example](.codex/co
 ### SessionStart
 
 - Reads `knowledge/index.md`
+- Wraps injected memory exactly with `BEGIN GENERATED CODEX MEMORY CONTEXT` / `END GENERATED CODEX MEMORY CONTEXT`
+- Surfaces non-fatal warnings when compiled memory is missing, never successfully compiled, last compile failed, or recent daily logs are still uncompiled
 - Optionally appends a short tail of the most recent daily log
 - Returns `hookSpecificOutput.additionalContext`
 
@@ -137,6 +151,33 @@ You can also copy the example config from [.codex/config.toml.example](.codex/co
 - Extracts concise durable notes
 - Appends them to `daily/YYYY-MM-DD.md`
 - Triggers a best-effort background compile for that daily log
+- Records authoritative compile status even when compile is skipped, unavailable, or spawn fails
+
+### Compiler Switches
+
+`CODEX_MEMORY_COMPILER` controls which background compiler the Codex hooks try to spawn:
+
+- `codex` (default): prefer `scripts/compile_codex.py`
+- `claude`: use the legacy `scripts/compile.py`
+- `none`: skip compile but record explicit unavailable status
+
+### Codex Compiler Dry Run
+
+Use dry-run to inspect the planned Codex-native compile without invoking `codex exec`:
+
+```bash
+python3 scripts/compile_codex.py --dry-run --file daily/2026-05-11.md
+```
+
+Dry-run prints:
+
+- selected daily files
+- planned `codex exec` command shape
+- output schema path
+- planned result file path
+- authoritative compile status file path
+
+The real child compile path is designed so that Codex returns structured JSON and the Python wrapper applies validated knowledge changes locally. Query/lint rewrites are still out of scope for this slice.
 
 ## Manual Testing for Codex
 
@@ -160,4 +201,6 @@ EOF
 python3 .codex-memory/hooks/stop.py <<'EOF'
 {"cwd":"/absolute/path/to/repo","session_id":"demo","hook_event_name":"Stop","model":"codex-mini-latest","last_assistant_message":"Keep the compiler behavior shared where possible."}
 EOF
+
+python3 scripts/compile_codex.py --dry-run --file daily/2026-05-11.md
 ```
